@@ -15,8 +15,11 @@ func attrs(a *d2graph.Attributes) map[string]string {
 	if k := labelKey(a.Label); k != nil {
 		m["label"] = a.Label.Value
 		// labelTag is the raw block string tag ("md"), the UI writes it back as is.
-		if bs, ok := k.Value.ScalarBox().Unbox().(*d2ast.BlockString); ok {
-			m["labelTag"] = bs.Tag
+		// "a: |md x| {...}" keeps the label in Primary, "a: |md x|" in Value.
+		for _, v := range []d2ast.Scalar{k.Primary.Unbox(), k.Value.ScalarBox().Unbox()} {
+			if bs, ok := v.(*d2ast.BlockString); ok {
+				m["labelTag"] = bs.Tag
+			}
 		}
 	}
 

@@ -83,13 +83,13 @@ func TestSetTaggedLabel(t *testing.T) {
 }
 
 func TestLabelTagAttr(t *testing.T) {
-	r, err := Render(context.Background(), "a: |md # hi|\nb: plain", RenderOpts{})
+	r, err := Render(context.Background(), "a: |md # hi|\nb: plain\nc: |md # hi| {top: 0; left: 0}", RenderOpts{})
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	for _, s := range r.Shapes {
-		if got, want := s.Attrs["labelTag"], map[string]string{"a": "md"}[s.ID]; got != want {
+		if got, want := s.Attrs["labelTag"], map[string]string{"a": "md", "c": "md"}[s.ID]; got != want {
 			t.Errorf("%s: labelTag %q want %q", s.ID, got, want)
 		}
 	}
