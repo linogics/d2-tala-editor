@@ -105,9 +105,9 @@ var handlers = map[string]handler{
 	}),
 	"set": op(func(a struct {
 		Text, ID, Attr string
-		Value          *string
+		Tag, Value     *string
 	}) (any, error) {
-		return textRes(Set(a.Text, a.ID, a.Attr, a.Value))
+		return textRes(SetTagged(a.Text, a.ID, a.Attr, a.Tag, a.Value))
 	}),
 	"delete": op(func(a struct {
 		Text, ID     string

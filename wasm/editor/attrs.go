@@ -3,6 +3,7 @@ package editor
 import (
 	"strings"
 
+	"github.com/d2lang/d2/d2ast"
 	"github.com/d2lang/d2/d2format"
 	"github.com/d2lang/d2/d2graph"
 )
@@ -11,8 +12,12 @@ import (
 func attrs(a *d2graph.Attributes) map[string]string {
 	m := map[string]string{}
 	// Without a written label D2 shows the id, the UI shows that as a placeholder.
-	if labelKey(a.Label) != nil {
+	if k := labelKey(a.Label); k != nil {
 		m["label"] = a.Label.Value
+		// labelTag is the raw block string tag ("md"), the UI writes it back as is.
+		if bs, ok := k.Value.ScalarBox().Unbox().(*d2ast.BlockString); ok {
+			m["labelTag"] = bs.Tag
+		}
 	}
 
 	s := a.Style
