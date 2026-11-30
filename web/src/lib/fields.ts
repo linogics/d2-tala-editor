@@ -91,4 +91,11 @@ export function enterCommits(e: KeyboardEvent) {
   ;(e.currentTarget as HTMLElement).blur()
 }
 
+// Tagged labels (markdown) are multi line: Enter types, Ctrl or Cmd+Enter applies.
+export function modEnterCommits(e: KeyboardEvent) {
+  if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.isComposing) return
+  e.preventDefault()
+  ;(e.currentTarget as HTMLElement).blur()
+}
+
 export const isHex = (v: string | undefined) => /^#[0-9a-f]{6}$/i.test(v ?? '')

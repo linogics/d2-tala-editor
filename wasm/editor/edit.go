@@ -117,6 +117,11 @@ func Create(text, parent, shape string) (string, string, error) {
 // Set sets attr (relative to id) to value, or deletes it when value is nil.
 // A class value in array form ("[a; b]") is written as a D2 array.
 func Set(text, id, attr string, value *string) (string, error) {
+	return SetTagged(text, id, attr, nil, value)
+}
+
+// SetTagged is Set that writes value as a block string with tag ("md", "go") when tag is not nil.
+func SetTagged(text, id, attr string, tag, value *string) (string, error) {
 	if attr == "class" {
 		// The oracle neither deletes a shape's class nor replaces an array one, so old keys go first.
 		t, err := clearClass(text, id)
@@ -158,8 +163,8 @@ func Set(text, id, attr string, value *string) (string, error) {
 			return d2oracle.Delete(g, nil, join(id, attr))
 		}
 
-		g, err := d2oracle.Set(g, nil, join(id, attr), nil, value)
-		if err == nil && isLabelAttr(attr) {
+		g, err := d2oracle.Set(g, nil, join(id, attr), tag, value)
+		if err == nil && tag == nil && isLabelAttr(attr) {
 			quoteLabel(g, id, attr)
 		}
 

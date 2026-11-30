@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { AppState, Step } from '../lib/state.svelte'
   import { templates } from '../lib/templates'
-  import { edgeFields, enterCommits, fieldSteps, groupsOf, headFields, nears, shapeFieldsFor, type Field } from '../lib/fields'
+  import { edgeFields, enterCommits, modEnterCommits, fieldSteps, groupsOf, headFields, nears, shapeFieldsFor, type Field } from '../lib/fields'
   import FieldInput from './FieldInput.svelte'
   import Group from './Group.svelte'
 
@@ -56,6 +56,18 @@
   const assigned = $derived(attrs.class ? attrs.class.split(';') : [])
   const available = $derived((app.render?.classes ?? []).map((c) => c.name).filter((n) => !assigned.includes(n)))
   const setClasses = (list: string[]) => setVal('class', list.length > 1 ? `[${list.join('; ')}]` : (list[0] ?? ''))
+
+  // Label type: the raw D2 block string tag, '' for a plain label.
+  const tag = $derived(attrs.labelTag ?? '')
+  const tags = $derived(tag && tag !== 'md' ? ['md', tag] : ['md'])
+  const setLabel = (value: string, t: string) => {
+    const v = value.trim() ? value : null
+    app.applyEdit('set', { id: ids[0], attr: 'label', value: v, tag: v && t ? t : undefined })
+  }
+  const setTag = (t: string) => {
+    const text = attrs.label ?? (t && shape ? shape.id.split('.').pop()! : '')
+    if (text) setLabel(text, t)
+  }
 
   const set = (attr: string, e: Event) => setVal(attr, (e.currentTarget as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value)
 
@@ -114,7 +126,15 @@
           {#if shape}
             <label>Id <input class="mono" value={sel!.id.split('.').pop()} onchange={rename} /></label>
           {/if}
-          <label>Label <textarea rows="1" value={attrs.label ?? ''} placeholder={shape && !many.length ? shape.id.split('.').pop() : ''} onkeydown={enterCommits} onchange={(e) => set('label', e)}></textarea></label>
+          <label>Label <textarea class:mono={tag} rows={tag ? Math.min(12, Math.max(1, (attrs.label ?? '').split('\n').length)) : 1} value={attrs.label ?? ''} placeholder={shape && !many.length ? shape.id.split('.').pop() : ''} onkeydown={tag ? modEnterCommits : enterCommits} onchange={(e) => setLabel(e.currentTarget.value, tag)}></textarea></label>
+          {#if shape || edge}
+            <label>Label type
+              <select value={tag} onchange={(e) => setTag(e.currentTarget.value)}>
+                <option value="">Text</option>
+                {#each tags as t (t)}<option value={t}>{t === 'md' ? 'Markdown' : t}</option>{/each}
+              </select>
+            </label>
+          {/if}
         {/if}
         {#if shape}
           <label>

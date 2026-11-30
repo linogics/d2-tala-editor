@@ -158,7 +158,8 @@ describe.skipIf(!existsSync(wasm))('ui flows (skipped: web/public/editor.wasm mi
       // D2 refuses line breaks in sql_table labels.
       const multi = key !== 'sql_table'
       await change(label('Label')?.querySelector('textarea'), multi ? 'Hello\nworld' : 'Hello')
-      if (multi) expect(app.code).toContain('"Hello\\nworld"')
+      // Block string labels (md, go, latex) keep their tag.
+      if (multi) expect(app.code).toMatch(/"Hello\\nworld"|\|\w+\n\s+Hello\n\s+world\n/)
       ok(`${key} label`)
       await change(label('Label')?.querySelector('textarea'), '')
       ok(`${key} clear label`)

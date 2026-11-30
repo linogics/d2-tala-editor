@@ -80,7 +80,7 @@ export interface Ops {
   render: { args: T & { seeds?: number[] }; result: RenderResult }
   create: { args: T & { parent: string; shape: string }; result: Id }
   insert: { args: T & { parent: string; template: string }; result: Id }
-  set: { args: Id & { attr: string; value: string | null }; result: T }
+  set: { args: Id & { attr: string; value: string | null; tag?: string }; result: T }
   delete: { args: Id & { keepChildren?: boolean }; result: T }
   move: { args: Id & { parent: string }; result: Id }
   rename: { args: Id & { name: string }; result: Id }
