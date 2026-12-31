@@ -10,13 +10,13 @@
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@types/node": "^26.6.12",
     "jsdom": "^31.3.0",
-    "svelte": "^5.61.0",
-    "svelte-check": "^4.8.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
@@ -25,9 +25,9 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.3",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/sora": "^5.3.1",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/sora": "^6.0.1",
     "@lezer/highlight": "^1.2.5",
     "codemirror": "^6.0.2"
   }
