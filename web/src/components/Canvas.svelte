@@ -223,10 +223,7 @@
         const r = await app.applyEdit('move', { id: i.id, parent: i.parent })
         if (!r || !g || byId(i.parent)?.container) return r
         // The shape got a new id, pin it where the ghost was dropped.
-        const name = i.id.split('.').pop()!
-        const id = r.id || (i.parent ? `${i.parent}.${name}` : name)
-
-        return (await app.applyEdit('pin', { id, x: rnd(g.x), y: rnd(g.y) })) ?? r
+        return (await app.applyEdit('pin', { id: r.id, x: rnd(g.x), y: rnd(g.y) })) ?? r
       }
       default:
         return null

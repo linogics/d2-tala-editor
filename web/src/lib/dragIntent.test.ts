@@ -3,7 +3,7 @@ import { resolveConnect, resolveEdgeDrop, resolveShapeDrop } from './dragIntent'
 import type { EdgeInfo, ShapeInfo } from './protocol'
 
 const sh = (id: string, parent: string, container: string, x: number, y: number, w = 40, h = 40, pinnable = true): ShapeInfo => ({
-  id, parent, type: 'rectangle', container, x, y, w, h, pinned: false, pinnable, attrs: {},
+  id, name: id.split('.').pop()!, parent, type: 'rectangle', container, x, y, w, h, pinned: false, pinnable, attrs: {},
 })
 const grid = [
   sh('g', '', 'grid', 0, 0, 200, 100),

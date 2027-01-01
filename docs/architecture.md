@@ -43,7 +43,7 @@ Loads `wasm_exec.js`, streams `editor.wasm` with progress messages (the loading 
 ## Svelte app (`web/src/`)
 
 - `lib/engine.ts` turns worker messages into typed promises. Op names and argument types live in `lib/protocol.ts`.
-- `lib/state.svelte.ts` holds the app state: code, last render, errors, selection, notice, grid and mode. `applyEdit` runs one op on the current code. `applyEdits` chains several ops and pushes the final text once, so a group action is one undo step.
+- `lib/state.svelte.ts` holds the app state: code, last render, errors, selection, notice, grid and mode. `applyEdit` runs one op on the current code. If the code changes while the op runs, it runs again on the new code. `applyEdits` chains several ops and pushes the final text once, so a group action is one undo step.
 - The code editor (CodeMirror) is the only writer of `code`. Canvas edits send new text through a sink into the editor, which keeps undo history intact.
 - `lib/renderLoop.ts` debounces text changes (300 ms), renders a fast one-seed preview, then a full render after 1.5 s of idle. Results from older requests are dropped. A broken render keeps the last good diagram.
 - `components/Canvas.svelte` draws the SVG and an overlay for selection, handles and drop markers. `lib/dragIntent.ts` decides what a drop means (pin, move, reorder, connect).

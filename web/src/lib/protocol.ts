@@ -13,6 +13,8 @@ export interface Range {
 
 export interface ShapeInfo {
   id: string
+  // Last part of the id, without quotes.
+  name: string
   parent: string
   type: string
   container: string

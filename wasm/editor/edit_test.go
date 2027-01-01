@@ -123,10 +123,52 @@ func TestMoveReparent(t *testing.T) {
 	}
 }
 
+func TestMoveKeepsQuotedName(t *testing.T) {
+	cases := []struct{ in, id, parent, want string }{
+		{"\"a.b\"\nc", `"a.b"`, "c", `c."a.b"`},
+		{"x: {\"a.b\"}", `x."a.b"`, "", `"a.b"`},
+		{"\"my node\"\nc", "my node", "c", "c.my node"},
+	}
+	for _, c := range cases {
+		out, id, err := Move(c.in, c.id, c.parent)
+		if err != nil || id != c.want {
+			t.Errorf("%q: %q %q %v", c.in, out, id, err)
+
+			continue
+		}
+
+		g, err := compile(out)
+		if err != nil || lookup(g, c.want) == nil || lookup(g, c.id) != nil {
+			t.Errorf("%q: %q %v", c.in, out, err)
+		}
+	}
+}
+
 func TestRenameUpdatesEdges(t *testing.T) {
 	out, id, err := Rename("a -> b", "a", "z")
 	if err != nil || id != "z" || !strings.Contains(out, "z -> b") {
 		t.Fatalf("%q %q %v", out, id, err)
+	}
+}
+
+func TestRenameReturnsFullID(t *testing.T) {
+	cases := []struct{ in, id, name, want string }{
+		{"c: {a}", "c.a", "z", "c.z"},
+		{"c: {a; z}", "c.a", "z", "c.z 2"},
+		{"c: {\"a.b\"}", `c."a.b"`, "x.y", `c."x.y"`},
+		{"a", "a", "x.y", `"x.y"`},
+	}
+	for _, c := range cases {
+		out, id, err := Rename(c.in, c.id, c.name)
+		if err != nil || id != c.want {
+			t.Errorf("%q: %q %q %v", c.in, out, id, err)
+
+			continue
+		}
+
+		if g, err := compile(out); err != nil || lookup(g, id) == nil {
+			t.Errorf("%q: %q not in %q %v", c.in, id, out, err)
+		}
 	}
 }
 

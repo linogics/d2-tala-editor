@@ -202,6 +202,22 @@ describe.skipIf(!existsSync(wasm))('ui flows (skipped: web/public/editor.wasm mi
     })
   })
 
+  describe('ids with a dot', () => {
+    it('shows the name without quotes and renames it', async () => {
+      open(Properties, 'c: {"a.b"}')
+      app.select({ kind: 'shape', id: 'c."a.b"' })
+      flushSync()
+      const id = () => label('Id')?.querySelector('input')
+      expect(id()?.value).toBe('a.b')
+      expect(label('Label')?.querySelector('textarea')?.placeholder).toBe('a.b')
+
+      await change(id(), 'x.y')
+      ok('rename')
+      expect(app.selection).toEqual([{ kind: 'shape', id: 'c."x.y"' }])
+      expect(id()?.value).toBe('x.y')
+    })
+  })
+
   describe('containers', () => {
     it('deletes a container with its children, Shift keeps them', async () => {
       for (const [shift, want] of [[false, ['x']], [true, ['b', 'x']]] as const) {
