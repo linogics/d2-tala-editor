@@ -3,7 +3,7 @@ import { hitTest, screenToDiagram, snapTo } from './coords'
 import type { ShapeInfo } from './protocol'
 
 const sh = (id: string, x: number, y: number, w: number, h: number): ShapeInfo => ({
-  id, parent: '', type: 'rectangle', container: "", x, y, w, h, pinned: false, pinnable: true, attrs: {},
+  id, name: id.split('.').pop()!, parent: '', type: 'rectangle', container: "", x, y, w, h, pinned: false, pinnable: true, attrs: {},
 })
 
 describe('coords', () => {

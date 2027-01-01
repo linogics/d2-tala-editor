@@ -3,7 +3,7 @@ import { clampDelta, enclosed, movers, roots } from './group'
 import type { ShapeInfo } from './protocol'
 
 const sh = (id: string, x: number, y: number, over: Partial<ShapeInfo> = {}): ShapeInfo => ({
-  id, parent: '', type: 'rectangle', container: '', x, y, w: 10, h: 10, pinned: false, pinnable: true, attrs: {}, ...over,
+  id, name: id.split('.').pop()!, parent: '', type: 'rectangle', container: '', x, y, w: 10, h: 10, pinned: false, pinnable: true, attrs: {}, ...over,
 })
 
 describe('group helpers', () => {

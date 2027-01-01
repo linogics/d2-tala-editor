@@ -55,7 +55,14 @@ export function createAppState(engine: Engine) {
     },
     async applyEdit<O extends Op>(op: O, args: Omit<ArgsOf<O>, 'text'>): Promise<ResultOf<O> | null> {
       try {
-        const r = await engine.call(op, { ...args, text: s.code } as ArgsOf<O>)
+        let code: string
+        let r: ResultOf<O>
+        // The result replaces the whole code, so an edit that raced with typing or another edit runs again.
+        do {
+          code = s.code
+          r = await engine.call(op, { ...args, text: code } as ArgsOf<O>)
+        } while (s.code !== code)
+
         const text = (r as { text?: unknown }).text
         s.notice = null
         if (typeof text === 'string') sink(text)
@@ -70,13 +77,18 @@ export function createAppState(engine: Engine) {
     },
     // Runs the steps on the text one after another and pushes the result once, so the group is one undo step.
     async applyEdits(steps: Step[]): Promise<boolean> {
-      let text = s.code
+      let code: string
+      let text: string
       try {
-        for (const [op, args] of steps) {
-          const r = await engine.call(op, { ...args, text } as ArgsOf<typeof op>)
-          const t = (r as { text?: unknown }).text
-          if (typeof t === 'string') text = t
-        }
+        // Runs again when the code changed meanwhile, like applyEdit.
+        do {
+          code = text = s.code
+          for (const [op, args] of steps) {
+            const r = await engine.call(op, { ...args, text } as ArgsOf<typeof op>)
+            const t = (r as { text?: unknown }).text
+            if (typeof t === 'string') text = t
+          }
+        } while (s.code !== code)
       } catch (e) {
         if (!(e instanceof EngineError)) throw e
         s.notice = e.code === 'broken_text' ? 'Fix the code error first' : e.message

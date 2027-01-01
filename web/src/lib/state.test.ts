@@ -79,6 +79,38 @@ describe('app state', () => {
     st.dispose()
   })
 
+  it('applyEdit keeps text typed while the engine works', async () => {
+    const st = createAppState(
+      fake((_op, a) => {
+        if (st.code === 'a') st.code = 'a\nb'
+
+        return { text: `${a.text}!` }
+      }),
+    )
+    const sink = vi.fn()
+    st.registerCodeSink(sink)
+    st.code = 'a'
+    await st.applyEdit('pinAll', {})
+    expect(sink.mock.calls).toEqual([['a\nb!']])
+    st.dispose()
+  })
+
+  it('applyEdits reruns every step on text typed meanwhile', async () => {
+    const st = createAppState(
+      fake((op, a) => {
+        if (op === 'delete' && st.code === 'x') st.code = 'xy'
+
+        return { text: a.text + op[0] }
+      }),
+    )
+    const sink = vi.fn()
+    st.registerCodeSink(sink)
+    st.code = 'x'
+    expect(await st.applyEdits([['pin', { id: 'a', x: 0, y: 0 }], ['delete', { id: 'b' }]])).toBe(true)
+    expect(sink.mock.calls).toEqual([['xypd']])
+    st.dispose()
+  })
+
   it('toggle adds and removes shapes and drops an edge', () => {
     const st = createAppState(fake(() => good))
     st.select({ kind: 'edge', id: 'e' })

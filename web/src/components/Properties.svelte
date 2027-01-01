@@ -65,7 +65,7 @@
     app.applyEdit('set', { id: ids[0], attr: 'label', value: v, tag: v && t ? t : undefined })
   }
   const setTag = (t: string) => {
-    const text = attrs.label ?? (t && shape ? shape.id.split('.').pop()! : '')
+    const text = attrs.label ?? (t && shape ? shape.name : '')
     if (text) setLabel(text, t)
   }
 
@@ -83,7 +83,7 @@
 
   async function rename(e: Event) {
     const name = (e.currentTarget as HTMLInputElement).value.trim()
-    if (!name || name === sel!.id.split('.').pop()) return
+    if (!name || name === shape!.name) return
     const r = await app.applyEdit('rename', { id: sel!.id, name })
     if (r) app.select({ kind: 'shape', id: r.id })
   }
@@ -124,9 +124,9 @@
           <p>{many.length} shapes selected</p>
         {:else}
           {#if shape}
-            <label>Id <input class="mono" value={sel!.id.split('.').pop()} onchange={rename} /></label>
+            <label>Id <input class="mono" value={shape.name} onchange={rename} /></label>
           {/if}
-          <label>Label <textarea class:mono={tag} rows={tag ? Math.min(12, Math.max(1, (attrs.label ?? '').split('\n').length)) : 1} value={attrs.label ?? ''} placeholder={shape && !many.length ? shape.id.split('.').pop() : ''} onkeydown={tag ? modEnterCommits : enterCommits} onchange={(e) => setLabel(e.currentTarget.value, tag)}></textarea></label>
+          <label>Label <textarea class:mono={tag} rows={tag ? Math.min(12, Math.max(1, (attrs.label ?? '').split('\n').length)) : 1} value={attrs.label ?? ''} placeholder={shape && !many.length ? shape.name : ''} onkeydown={tag ? modEnterCommits : enterCommits} onchange={(e) => setLabel(e.currentTarget.value, tag)}></textarea></label>
           {#if shape || edge}
             <label>Label type
               <select value={tag} onchange={(e) => setTag(e.currentTarget.value)}>

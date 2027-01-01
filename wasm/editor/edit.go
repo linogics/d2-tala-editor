@@ -358,7 +358,10 @@ func Move(text, id, newParent string) (string, string, error) {
 		return "", "", fmt.Errorf("bad id %q", id)
 	}
 
-	newID := join(newParent, nk.Path[len(nk.Path)-1].Unbox().ScalarString())
+	// Formatted as a key, so a name such as "a.b" keeps its quotes.
+	name := nk.Path[len(nk.Path)-1].Unbox().ScalarString()
+	newID := join(newParent, d2format.Format(d2ast.MakeKeyPath([]string{name})))
+
 	out, err := edit(text, func(g *d2graph.Graph) (*d2graph.Graph, error) {
 		return d2oracle.Move(g, nil, id, newID, true)
 	})
@@ -374,7 +377,14 @@ func Rename(text, id, name string) (string, string, error) {
 		return "", "", err
 	}
 
-	if o := lookup(g, id); o != nil && labelKey(o.Label) == nil {
+	o := lookup(g, id)
+	if o == nil {
+		return "", "", fmt.Errorf("shape %q not found", id)
+	}
+
+	pos := slices.Index(g.Objects, o)
+
+	if labelKey(o.Label) == nil {
 		if text, err = Set(text, id, "label", &o.Label.Value); err != nil {
 			return "", "", err
 		}
@@ -383,11 +393,16 @@ func Rename(text, id, name string) (string, string, error) {
 	var nid string
 
 	out, err := edit(text, func(g *d2graph.Graph) (*d2graph.Graph, error) {
-		var err error
+		g, _, err := d2oracle.Rename(g, nil, id, name)
+		if err != nil {
+			return nil, err
+		}
 
-		g, nid, err = d2oracle.Rename(g, nil, id, name)
+		// The oracle returns the bare name, without parents or the suffix it adds to a taken
+		// name. A rename keeps the order of the objects, so the position finds the new id.
+		nid = g.Objects[pos].AbsID()
 
-		return g, err
+		return g, nil
 	})
 
 	return out, nid, err

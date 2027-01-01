@@ -37,6 +37,7 @@ type RenderResult struct {
 // ShapeInfo describes one laid out shape. Container describes the shape itself.
 type ShapeInfo struct {
 	ID        string `json:"id"`
+	Name      string `json:"name"` // last part of the id, without quotes
 	Parent    string `json:"parent"`
 	Type      string `json:"type"`
 	Container string `json:"container"` // "grid", "sequence", "hierarchy" or ""
@@ -180,6 +181,8 @@ func Render(ctx context.Context, text string, opts RenderOpts) (RenderResult, er
 			if o.Parent != nil {
 				si.Parent = o.Parent.AbsID()
 			}
+
+			si.Name = o.IDVal
 
 			// The export reports circle as oval and square as rectangle, the UI needs the written shape.
 			if o.Shape.Value != "" {

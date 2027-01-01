@@ -5,7 +5,7 @@ import Palette from '../components/Palette.svelte'
 import Properties from '../components/Properties.svelte'
 
 function shape(over = {}) {
-  return { id: 'a', parent: '', type: 'rectangle', container: '', x: 1, y: 2, w: 10, h: 10, pinned: false, pinnable: true, ...over }
+  return { id: 'a', name: 'a', parent: '', type: 'rectangle', container: '', x: 1, y: 2, w: 10, h: 10, pinned: false, pinnable: true, ...over }
 }
 
 function props(over = {}, shapes = [shape(over)], classes: { name: string; attrs: object }[] = []) {
