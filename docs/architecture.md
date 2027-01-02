@@ -38,7 +38,7 @@ AppState ── engine.call(op, args) ──────▶ worker.ts
 
 ## Worker (`web/src/lib/worker.ts`)
 
-Loads `wasm_exec.js`, streams `editor.wasm` with progress messages (the loading bar), starts the Go runtime and forwards calls. Calls are synchronous inside the worker, so they run one at a time.
+Loads `wasm_exec.js`, streams `editor.wasm` with progress messages (the loading bar), starts the Go runtime and forwards calls. If loading fails it sends an error and the app shows it with a reload button. Calls are synchronous inside the worker, so they run one at a time.
 
 ## Svelte app (`web/src/`)
 
