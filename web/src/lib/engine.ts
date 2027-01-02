@@ -2,6 +2,7 @@ import { EngineError, type ArgsOf, type Op, type ResultOf } from './protocol'
 
 export interface Engine {
   call<O extends Op>(op: O, args: ArgsOf<O>): Promise<ResultOf<O>>
+  /** Rejects when the engine cannot be loaded. */
   ready: Promise<void>
   onProgress(cb: (loaded: number, total: number) => void): void
 }
@@ -18,14 +19,19 @@ export function createEngine(worker: Worker): Engine {
   const pending = new Map<number, (json: string) => void>()
   const progress: ((loaded: number, total: number) => void)[] = []
   let resolveReady!: () => void
-  const ready = new Promise<void>((r) => (resolveReady = r))
+  let rejectReady!: (err: Error) => void
+  const ready = new Promise<void>((res, rej) => ((resolveReady = res), (rejectReady = rej)))
 
   worker.onmessage = (e: MessageEvent) => {
     const m = e.data
     if (m.type === 'ready') resolveReady()
+    else if (m.type === 'error') rejectReady(new Error(m.message))
     else if (m.type === 'progress') progress.forEach((cb) => cb(m.loaded, m.total))
     else pending.get(m.id)?.(m.json), pending.delete(m.id)
   }
+
+  // The worker script itself failed to load or run.
+  worker.onerror = (e) => rejectReady(new Error(e.message || 'worker failed to start'))
 
   return {
     ready,

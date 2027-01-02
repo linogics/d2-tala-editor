@@ -13,6 +13,7 @@
   const app = createAppState(createEngine(createWorker()))
   let examples = $state<{ name: string; code: string }[]>([])
   let ready = $state(false)
+  let failed = $state('')
   let loaded = $state(0)
   let total = $state(0)
   const storage = (() => {
@@ -43,7 +44,7 @@
   const sideW = () => cols.side ?? 248
 
   app.engine.onProgress((l, t) => ((loaded = l), (total = t)))
-  app.engine.ready.then(() => (ready = true))
+  app.engine.ready.then(() => (ready = true), (e: Error) => (failed = e.message))
 
   // Without examples the editor still opens, with the saved code or an empty one.
   const init = fetch('./examples.json')
@@ -67,8 +68,13 @@
 {#if !ready}
   <div class="overlay">
     <strong class="brand">d2-tala-editor</strong>
-    <div class="track" role="progressbar" aria-label="Loading engine" aria-valuemin={0} aria-valuemax={total || undefined} aria-valuenow={loaded}><div class="fill" style:width="{total ? (100 * loaded) / total : 0}%"></div></div>
-    <div class="sub">Loading engine {mb(loaded)} / {mb(total)} MB</div>
+    {#if failed}
+      <div class="sub" role="alert">The engine could not be loaded. Check your connection and try again.<br />{failed}</div>
+      <button onclick={() => location.reload()}>Reload</button>
+    {:else}
+      <div class="track" role="progressbar" aria-label="Loading engine" aria-valuemin={0} aria-valuemax={total || undefined} aria-valuenow={loaded}><div class="fill" style:width="{total ? (100 * loaded) / total : 0}%"></div></div>
+      <div class="sub">Loading engine {mb(loaded)} / {mb(total)} MB</div>
+    {/if}
   </div>
 {/if}
 
@@ -93,5 +99,5 @@
   .brand { font-family: var(--mono); font-size: 1.4375rem; font-weight: 700; color: var(--primary); }
   .track { width: 260px; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
   .fill { height: 100%; background: var(--primary); transition: width 0.2s; }
-  .sub { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-align: center; }
 </style>

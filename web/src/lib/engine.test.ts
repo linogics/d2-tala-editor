@@ -49,4 +49,19 @@ describe('engine', () => {
     w.onmessage({ data: { id: w.sent.id, json: '{"ok":true,"result":{"text":"x"}}' } })
     expect(await p).toEqual({ text: 'x' })
   })
+
+  it('rejects ready and waiting calls when loading fails', async () => {
+    for (const fail of [
+      (w: any) => w.onmessage({ data: { type: 'error', message: 'HTTP 404' } }),
+      (w: any) => w.onerror({ message: 'HTTP 404' }),
+    ]) {
+      const w = fakeWorker()
+      const e = createEngine(w)
+      const p = e.call('format', { text: 'a' })
+      fail(w)
+      await expect(e.ready).rejects.toThrow('HTTP 404')
+      await expect(p).rejects.toThrow('HTTP 404')
+      expect(w.sent).toBeUndefined()
+    }
+  })
 })
