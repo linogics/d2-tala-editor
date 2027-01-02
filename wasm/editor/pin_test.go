@@ -30,6 +30,10 @@ func TestPinRefused(t *testing.T) {
 	for _, in := range []string{
 		"g: {grid-columns: 2\na\nb}",
 		"s: {shape: sequence_diagram\na -> b}",
+		"g: {layout: grid\na\nb}",
+		"g: {layout: hierarchical\na -> b}",
+		"g: {layout: cycle\na -> b -> a}",
+		"s: {layout: sequence\na -> b}",
 	} {
 		id := "g.a"
 		if strings.HasPrefix(in, "s") {

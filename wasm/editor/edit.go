@@ -13,6 +13,7 @@ import (
 	"github.com/d2lang/d2/d2graph"
 	"github.com/d2lang/d2/d2oracle"
 	"github.com/d2lang/d2/d2parser"
+	"github.com/d2lang/d2/d2target"
 )
 
 var (
@@ -66,7 +67,20 @@ func edit(text string, fn func(g *d2graph.Graph) (*d2graph.Graph, error)) (strin
 		return "", refusal(err)
 	}
 
-	return d2format.Format(g.AST), nil
+	return format(g.AST), nil
+}
+
+// format writes m without empty maps, which d2format keeps as "a: {}" after the last attribute is removed.
+func format(m *d2ast.Map) string {
+	d2ast.Walk(m, func(n d2ast.Node) bool {
+		if k, ok := n.(*d2ast.Key); ok && k.Value.Map != nil && len(k.Value.Map.Nodes) == 0 {
+			k.Value = d2ast.ValueBox{}
+		}
+
+		return true
+	})
+
+	return d2format.Format(m)
 }
 
 // refusal shortens an oracle "failed to recompile" error, which quotes the whole
@@ -227,7 +241,7 @@ func dedupe(text, id, attr, value string) (string, error) {
 		}
 	}
 
-	return d2format.Format(m), nil
+	return format(m), nil
 }
 
 // styleShapes lists the only shapes D2 accepts each style on, see d2compiler validateKey.
@@ -264,10 +278,10 @@ func dropStyles(text, id, shape string) (string, error) {
 			}
 		}
 
-		if obj.SQLTable == nil || strings.EqualFold(shape, "sql_table") {
+		if obj.SQLTable == nil || d2target.CanonicalShape(shape) == d2target.ShapeSQLTable {
 			return g, nil
 		}
-		// Columns keep their name and type, only sql_table accepts a constraint.
+		// Columns keep their name and type, only sql-table accepts a constraint.
 		for _, c := range obj.SQLTable.Columns {
 			if len(c.Constraint) == 0 {
 				continue

@@ -10,7 +10,6 @@ import (
 	"github.com/d2lang/d2/d2parser"
 	"github.com/d2lang/d2/d2themes"
 	"github.com/d2lang/d2/d2themes/d2themescatalog"
-	"github.com/d2lang/d2/lib/memfs"
 )
 
 // CompletionItem is d2lsp's completion item.
@@ -50,12 +49,7 @@ func RefRangesAll(text string, ids []string) (map[string][]Range, error) {
 		return nil, err
 	}
 
-	fs, err := memfs.New(map[string]string{"index.d2": text})
-	if err != nil {
-		return nil, err
-	}
-
-	root, _, err := d2ir.Compile(ast, &d2ir.CompileOptions{FS: fs})
+	root, _, err := d2ir.Compile(ast, &d2ir.CompileOptions{})
 	if err != nil {
 		return nil, err
 	}

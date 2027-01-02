@@ -14,7 +14,6 @@ import (
 	"github.com/d2lang/d2/d2parser"
 	"github.com/d2lang/d2/d2renderers/d2svg"
 	"github.com/d2lang/d2/d2target"
-	"github.com/d2lang/d2/lib/log"
 	"github.com/d2lang/d2/lib/textmeasure"
 	"github.com/d2lang/util-go/go2"
 )
@@ -79,10 +78,6 @@ func sharedRuler() (*textmeasure.Ruler, error) {
 	return ruler, rulerErr
 }
 
-func isHierarchy(obj *d2graph.Object) bool {
-	return obj != nil && strings.EqualFold(obj.Shape.Value, d2target.ShapeHierarchy)
-}
-
 // pinnable mirrors validatePositionsCompatibility in d2compiler.
 func pinnable(obj *d2graph.Object) bool {
 	p := obj.Parent
@@ -90,7 +85,7 @@ func pinnable(obj *d2graph.Object) bool {
 		return true
 	}
 
-	return !isHierarchy(p) && obj.OuterSequenceDiagram() == nil && p.GridColumns == nil && p.GridRows == nil
+	return !p.IsHierarchical() && !p.IsCycle() && !p.IsGridDiagram() && obj.OuterSequenceDiagram() == nil
 }
 
 func container(obj *d2graph.Object) string {
@@ -99,7 +94,7 @@ func container(obj *d2graph.Object) string {
 		return "grid"
 	case obj.IsSequenceDiagram():
 		return "sequence"
-	case isHierarchy(obj):
+	case obj.IsHierarchical():
 		return "hierarchy"
 	}
 
@@ -115,8 +110,6 @@ func Render(ctx context.Context, text string, opts RenderOpts) (RenderResult, er
 	if err != nil {
 		return res, err
 	}
-
-	ctx = log.WithDefault(ctx) // D2 layout code requires a logger in ctx
 
 	var talaOpts *d2talalayout.Options
 	if opts.Seeds != nil {
@@ -137,7 +130,7 @@ func Render(ctx context.Context, text string, opts RenderOpts) (RenderResult, er
 			}, nil
 		},
 		RouterResolver: func(string) (d2graph.RouteEdges, error) { return d2talalayout.RouteEdges, nil },
-	}, nil)
+	})
 	if err != nil {
 		var pe *d2parser.ParseError
 		if errors.As(err, &pe) {

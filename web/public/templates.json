@@ -60,10 +60,10 @@
     "template": "$: {shape: callout}"
   },
   {
-    "key": "stored_data",
+    "key": "stored-data",
     "label": "Stored Data",
     "group": "shape",
-    "template": "$: {shape: stored_data}"
+    "template": "$: {shape: stored-data}"
   },
   {
     "key": "person",
@@ -138,10 +138,10 @@
     "template": "$: {\n  shape: image\n  icon: https://icons.terrastruct.com/essentials/004-picture.svg\n}"
   },
   {
-    "key": "sql_table",
+    "key": "sql-table",
     "label": "SQL table",
     "group": "special",
-    "template": "$: {\n  shape: sql_table\n  id: int {constraint: primary_key}\n  name: varchar\n}"
+    "template": "$: {\n  shape: sql-table\n  id: int {constraint: primary-key}\n  name: varchar\n}"
   },
   {
     "key": "class",

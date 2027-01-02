@@ -14,7 +14,7 @@
     ['Base (borders, lines, fills)', ['B1', 'B2', 'B3', 'B4', 'B5', 'B6']],
     ['Alternative (special shapes)', ['AA2', 'AA4', 'AA5', 'AB4', 'AB5']],
   ]
-  // What each slot paints by default, taken from D2 v0.9.0 (d2graph GetFill/GetStroke, d2exporter, d2svg).
+  // What each slot paints by default, taken from D2 v0.12.2 (d2graph GetFill/GetStroke, d2exporter, d2svg).
   const roles: Record<string, string> = {
     N1: 'Text and labels',
     N2: 'Muted text, SQL column types',
