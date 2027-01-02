@@ -139,7 +139,7 @@ describe.skipIf(!existsSync(wasm))('ui flows (skipped: web/public/editor.wasm mi
         if (key === 'image' && fd.attr === 'icon') {
           // An image needs its icon: the edit is refused and the field shows the kept value.
           await change(control(fd), '')
-          expect(app.notice).toBe('image shape must include an "icon" field')
+          expect(app.notice).toBe('image shape requires "shape.src" or "icon"')
           expect(control(fd)?.value).toBe(v)
           continue
         }
@@ -155,8 +155,8 @@ describe.skipIf(!existsSync(wasm))('ui flows (skipped: web/public/editor.wasm mi
       app.select({ kind: 'shape', id })
       flushSync()
 
-      // D2 refuses line breaks in sql_table labels.
-      const multi = key !== 'sql_table'
+      // D2 refuses line breaks in sql-table labels.
+      const multi = key !== 'sql-table'
       await change(label('Label')?.querySelector('textarea'), multi ? 'Hello\nworld' : 'Hello')
       // Block string labels (md, go, latex) keep their tag.
       if (multi) expect(app.code).toMatch(/"Hello\\nworld"|\|\w+\n\s+Hello\n\s+world\n/)

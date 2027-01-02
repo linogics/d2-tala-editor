@@ -49,7 +49,7 @@ func keyEdit(text string, fn func(m *d2ast.Map) error) (string, error) {
 		return "", err
 	}
 
-	out := d2format.Format(m)
+	out := format(m)
 	if _, err := compile(out); err != nil {
 		if d, ok := BrokenDiag(err); ok {
 			return "", errors.New(d.Message)

@@ -9,7 +9,7 @@
   },
   {
     "name": "SQL tables",
-    "code": "users: {\n  shape: sql_table\n  id: int {constraint: primary_key}\n  name: varchar\n}\norders: {\n  shape: sql_table\n  id: int {constraint: primary_key}\n  user_id: int {constraint: foreign_key}\n}\norders.user_id -> users.id"
+    "code": "users: {\n  shape: sql-table\n  id: int {constraint: primary-key}\n  name: varchar\n}\norders: {\n  shape: sql-table\n  id: int {constraint: primary-key}\n  user_id: int {constraint: foreign-key}\n}\norders.user_id -> users.id"
   },
   {
     "name": "Sequence",

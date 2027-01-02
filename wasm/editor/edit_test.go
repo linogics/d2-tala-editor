@@ -219,7 +219,7 @@ func TestSetShapeDropsRefusedStyles(t *testing.T) {
 
 func TestRefusalIsShort(t *testing.T) {
 	_, err := Set("a: {shape: image; icon: https://x.com/a.svg}", "a", "icon", nil)
-	if err == nil || err.Error() != `image shape must include an "icon" field` {
+	if err == nil || err.Error() != `image shape requires "shape.src" or "icon"` {
 		t.Fatalf("got %v", err)
 	}
 }

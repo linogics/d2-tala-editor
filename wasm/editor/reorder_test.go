@@ -29,7 +29,7 @@ func TestReorderGridLast(t *testing.T) {
 }
 
 func TestReorderGridFirstMentionInEdge(t *testing.T) {
-	out := must(t)(Reorder("g: {grid-columns: 2\na -> b\nc}", "g.b", "g.a"))
+	out := must(t)(Reorder("g: {grid-columns: 3\na -> b\nc}", "g.b", "g.a"))
 	xOrder(t, out, "g.b", "g.a")
 
 	g, err := compile(out)

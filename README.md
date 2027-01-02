@@ -55,6 +55,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 
-This repository is BSD-3-Clause, see [LICENSE](LICENSE). The built WASM includes D2 and TALA, which are MPL-2.0 and used unmodified as a Go module at v0.9.0. See [licenses.html](https://d2-tala-editor.linogics.io/licenses.html) on the live site for the full notices.
+This repository is BSD-3-Clause, see [LICENSE](LICENSE). The built WASM includes D2 and TALA, which are MPL-2.0 and used unmodified as a Go module at v0.12.2. See [licenses.html](https://d2-tala-editor.linogics.io/licenses.html) on the live site for the full notices.
 
 This project is not affiliated with Terrastruct, the authors of D2 and TALA.
